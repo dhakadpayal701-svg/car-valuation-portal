@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Valuation Portal</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f0f4fa;
+  color: #233047;
+}
+header {
+  background: #123b70;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+nav {
+  background: #09294f;
+  padding: 14px;
+  text-align: center;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 12px;
+}
+.hero {
+  text-align: center;
+  padding: 35px 15px;
+}
+.hero h2 { color: #123b70; }
+.container {
+  max-width: 480px;
+  margin: 0 auto 40px;
+  padding: 25px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #0002;
+}
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font-size: 15px;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 25px;
+  background: #1565c0;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:hover { background: #0d47a1; }
+#result {
+  display: none;
+  background: #e4f5e8;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+#price {
+  color: #16743b;
+  font-size: 28px;
+  font-weight: bold;
+}
+footer {
+  text-align: center;
+  background: #09294f;
+  color: white;
+  padding: 20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Car Valuation Portal</h1>
+  <p>Find the Estimated Value of Your Used Car</p>
+</header>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#valuation">Valuation</a>
+  <a href="#about">About</a>
+</nav>
+
+<section class="hero" id="home">
+  <h2>Know Your Car's Value</h2>
+  <p>Enter your car details to get an instant estimate.</p>
+</section>
+
+<div class="container" id="valuation">
+  <h2>Car Details</h2>
+  <form id="carForm">
+    <label for="brand">Car Brand</label>
+    <select id="brand" required>
+      <option value="Maruti">Maruti</option>
+      <option value="Hyundai">Hyundai</option>
+      <option value="Honda">Honda</option>
+      <option value="Tata">Tata</option>
+      <option value="Toyota">Toyota</option>
+    </select>
+
+    <label for="model">Car Model</label>
+    <input type="text" id="model"
+      placeholder="e.g. Swift, i20, City" required>
+
+    <label for="year">Manufacturing Year</label>
+    <input type="number" id="year"
+      min="1990" required>
+
+    <label for="mileage">Mileage (km driven)</label>
+    <input type="number" id="mileage"
+      min="0" placeholder="e.g. 45000" required>
+
+    <label for="condition">Car Condition</label>
+    <select id="condition" required>
+      <option value="Excellent">Excellent</option>
+      <option value="Good">Good</option>
+      <option value="Average">Average</option>
+      <option value="Poor">Poor</option>
+    </select>
+
+    <button type="submit">Get Car Valuation</button>
+  </form>
+
+  <div id="result" aria-live="polite">
+    <h3>Estimated Car Value</h3>
+    <p id="carName"></p>
+    <p id="price"></p>
+    <small>This is a demo estimate, not a real market quote.</small>
+  </div>
+</div>
+
+<section class="hero" id="about">
+  <h2>About Our Portal</h2>
+  <p>Our portal estimates used car values based on
+  brand, age, mileage and condition.</p>
+</section>
+
+<footer>
+  <p>© Car Valuation Portal | Student Project</p>
+</footer>
+
+<script>
+const form = document.getElementById("carForm");
+const yearInput = document.getElementById("year");
+const currentYear = new Date().getFullYear();
+yearInput.max = currentYear;
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const brand = document.getElementById("brand").value;
+  const model = document.getElementById("model").value.trim();
+  const year = Number(yearInput.value);
+  const mileage = Number(document.getElementById("mileage").value);
+  const condition = document.getElementById("condition").value;
+
+  if (!model || !Number.isInteger(year) ||
+      year < 1990 || year > currentYear ||
+      !Number.isFinite(mileage) || mileage < 0) {
+    alert("Please enter valid car details.");
+    return;
+  }
+
+  const basePrices = {
+    Maruti: 600000,
+    Hyundai: 750000,
+    Honda: 900000,
+    Tata: 800000,
+    Toyota: 1200000
+  };
+
+  const conditionFactors = {
+    Excellent: 1,
+    Good: 0.85,
+    Average: 0.70,
+    Poor: 0.50
+  };
+
+  const age = currentYear - year;
+  let price = basePrices[brand];
+  price -= age * 30000;
+  price -= mileage * 0.5;
+  price *= conditionFactors[condition];
+  price = Math.max(50000, Math.round(price));
+
+  document.getElementById("carName").textContent =
+    brand + " " + model + " (" + year + ")";
+
+  document.getElementById("price").textContent =
+    "₹" + price.toLocaleString("en-IN");
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
+});
+</script>
+
+</body>
+</html>
